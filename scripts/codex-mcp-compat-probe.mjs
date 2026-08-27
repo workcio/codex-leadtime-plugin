@@ -5,11 +5,12 @@ import { fileURLToPath } from 'node:url';
 
 const scriptRoot = dirname(fileURLToPath(import.meta.url));
 const projectRoot = join(scriptRoot, '..');
-const pluginRoot = join(projectRoot, 'plugins/leadtime');
+const pluginRoot = projectRoot;
 const manifestPath = join(pluginRoot, '.codex-plugin/plugin.json');
 
 const args = new Set(process.argv.slice(2));
 const verbose = args.has('--verbose');
+const manifestOnly = args.has('--manifest-only');
 
 function fail(message) {
   throw new Error(message);
@@ -237,6 +238,11 @@ async function main() {
     fail(`oauth_resource must match MCP URL for Codex OAuth login, got ${server.oauth_resource}`);
   }
   assertRequiredScopes(server.scopes, 'Plugin MCP scopes');
+
+  if (manifestOnly) {
+    log('Leadtime Codex plugin compatibility manifest probe passed.');
+    return;
+  }
 
   const discoveryUrl = await assertCodexOAuthDiscovery(server.url);
   const resourceUrl = await assertProtectedResourceMetadata(server.url);
