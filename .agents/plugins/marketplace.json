@@ -8,7 +8,7 @@
       "name": "leadtime",
       "source": {
         "source": "local",
-        "path": "./plugins/leadtime"
+        "path": "./"
       },
       "policy": {
         "installation": "AVAILABLE",

@@ -13,7 +13,16 @@ const outputRoot = join(
 await rm(outputRoot, { recursive: true, force: true });
 await mkdir(outputRoot, { recursive: true });
 
-for (const entry of ['.agents', 'plugins', 'scripts', 'README.md', 'LICENSE']) {
+for (const entry of [
+  '.agents',
+  '.codex-plugin',
+  '.mcp.json',
+  'plugin.json',
+  'mcp.json',
+  'scripts',
+  'README.md',
+  'LICENSE',
+]) {
   await cp(join(projectRoot, entry), join(outputRoot, entry), {
     recursive: true,
     force: true,
@@ -23,7 +32,7 @@ for (const entry of ['.agents', 'plugins', 'scripts', 'README.md', 'LICENSE']) {
 await generateAgentPluginAssets({
   agent: 'codex',
   outputRoot,
-  skillsPath: 'plugins/leadtime/skills',
+  skillsPath: 'skills',
 });
 
 await writeFile(
@@ -31,9 +40,8 @@ await writeFile(
   [
     'Generated from Leadtime monorepo.',
     `Source project: libs/integrations/codex-leadtime-plugin`,
-    `Generated at: ${new Date().toISOString()}`,
     '',
   ].join('\n'),
 );
 
-console.log(`Built Codex plugin marketplace at ${outputRoot}`);
+console.log(`Built Codex Agent Plugin and marketplace at ${outputRoot}`);

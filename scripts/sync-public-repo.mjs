@@ -71,7 +71,11 @@ try {
 
 for (const entry of [
   '.agents',
-  'plugins',
+  '.codex-plugin',
+  '.mcp.json',
+  'plugin.json',
+  'mcp.json',
+  'skills',
   'scripts',
   'README.md',
   'LICENSE',
@@ -83,6 +87,8 @@ for (const entry of [
     force: true,
   });
 }
+
+await rm(join(workRoot, 'plugins'), { recursive: true, force: true });
 
 run('git', ['add', '.'], { cwd: workRoot });
 const status = run('git', ['status', '--porcelain'], { cwd: workRoot });

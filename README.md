@@ -1,10 +1,12 @@
 # Leadtime Codex Plugin
 
-This folder is the source of truth for the public Leadtime Codex plugin marketplace.
+This folder is the source of truth for the public Leadtime Codex plugin marketplace and Agent Plugins 1.0 package.
 
 The public repository is generated from this project and should not be edited directly.
 
 Common Leadtime skills are generated from `libs/integrations/agent-plugin-core` during build. Keep shared behavior there, and put Codex-only packaging or MCP behavior in this package.
+
+The generated repository root follows Agent Plugins 1.0 with `plugin.json`, `mcp.json`, and `skills/`. Codex-specific metadata remains in `.codex-plugin/`, `.mcp.json`, and `.agents/plugins/marketplace.json`, so the same repository still works as a Codex custom marketplace.
 
 The plugin bundles the production Leadtime MCP endpoint:
 

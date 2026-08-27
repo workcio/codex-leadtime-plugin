@@ -1,13 +1,14 @@
 import { access, readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateAgentPluginManifest } from '../../agent-plugin-core/scripts/validate-agent-plugin.mjs';
 
 const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 const projectRoot = join(
   repoRoot,
   'dist/libs/integrations/codex-leadtime-plugin',
 );
-const pluginRoot = join(projectRoot, 'plugins/leadtime');
+const pluginRoot = projectRoot;
 const errors = [];
 
 function fail(message) {
@@ -35,6 +36,17 @@ const marketplace = await readJson(
   join(projectRoot, '.agents/plugins/marketplace.json'),
 );
 const manifest = await readJson(join(pluginRoot, '.codex-plugin/plugin.json'));
+let portableManifest = null;
+let portableMcp = null;
+
+try {
+  const portable = await validateAgentPluginManifest(pluginRoot);
+  portableManifest = portable.pluginManifest;
+  portableMcp = portable.mcpManifest;
+  errors.push(...portable.errors);
+} catch (error) {
+  fail(`Agent Plugins 1.0 validation failed: ${error.message}`);
+}
 
 if (marketplace) {
   if (marketplace.name !== 'leadtime')
@@ -45,12 +57,30 @@ if (marketplace) {
     (plugin) => plugin.name === 'leadtime',
   );
   if (!entry) fail('Marketplace must include the leadtime plugin entry.');
-  if (entry?.source?.path !== './plugins/leadtime')
-    fail('Marketplace source.path must be ./plugins/leadtime.');
+  if (entry?.source?.path !== './') fail('Marketplace source.path must be ./.');
   if (entry?.policy?.installation !== 'AVAILABLE')
     fail('Marketplace policy.installation must be AVAILABLE.');
   if (entry?.policy?.authentication !== 'ON_INSTALL')
     fail('Marketplace policy.authentication must be ON_INSTALL.');
+}
+
+if (portableManifest) {
+  if (portableManifest.name !== 'leadtime')
+    fail('Portable plugin manifest name must be "leadtime".');
+  if (!isStrictSemver(portableManifest.version))
+    fail('Portable plugin manifest version must be strict semver.');
+  if (portableManifest.version !== manifest?.version)
+    fail('Portable and Codex-native plugin versions must match.');
+  if (portableManifest.repository !== manifest?.repository)
+    fail('Portable and Codex-native repositories must match.');
+}
+
+const portableLeadtimeMcp = portableMcp?.mcpServers?.leadtime;
+if (portableLeadtimeMcp?.type !== 'streamable-http') {
+  fail('Portable Leadtime MCP type must be streamable-http.');
+}
+if (portableLeadtimeMcp?.url !== 'https://leadtime.app/api/mcp') {
+  fail('Portable Leadtime MCP url must be https://leadtime.app/api/mcp.');
 }
 
 if (manifest) {
@@ -140,4 +170,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log('Leadtime Codex plugin validation passed.');
+console.log('Leadtime Codex Agent Plugin and marketplace validation passed.');
