@@ -16,6 +16,8 @@ https://leadtime.app/api/mcp
 
 Codex should start the Leadtime OAuth browser flow when the plugin is installed or upgraded. Personal access tokens are not needed for normal task/project work inside Codex.
 
+To work in several Leadtime workspaces through one connection, select one account in each workspace on the Leadtime consent page. The agent then names the workspace on every Leadtime call and acts as your account there. To add or remove a workspace, connect Leadtime again and change the selection.
+
 Personal access tokens are only for users building scripts, automations, or external integrations against the Public API.
 
 ## Local validation
