@@ -25,8 +25,8 @@ Personal access tokens are only for users building scripts, automations, or exte
 From the Leadtime monorepo root:
 
 ```bash
-npx nx lint codex-leadtime-plugin
-npx nx build codex-leadtime-plugin
+pnpm nx lint codex-leadtime-plugin
+pnpm nx build codex-leadtime-plugin
 node libs/integrations/codex-leadtime-plugin/scripts/codex-mcp-compat-probe.mjs
 ```
 
@@ -41,7 +41,7 @@ node scripts/codex-mcp-compat-probe.mjs
 The deploy workflow runs this only when the project is affected:
 
 ```bash
-npx nx affected --target=integration-sync
+pnpm nx affected --target=integration-sync
 ```
 
 The sync script publishes the generated artifact to:
